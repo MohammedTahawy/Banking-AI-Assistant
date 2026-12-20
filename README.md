@@ -1,5 +1,6 @@
 # Bilingual Banking AI Assistant (NBE & Banque Misr)
 
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Interactive_Copilot-10B981.svg?style=for-the-badge)](https://mohammedtahawy.github.io/Banking-AI-Assistant/)
 ![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)
 ![RAG](https://img.shields.io/badge/Architecture-Enterprise_RAG-purple.svg)
 ![ChromaDB](https://img.shields.io/badge/Vector_DB-ChromaDB-orange.svg)

@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bilingual Banking AI Assistant — NBE &amp; Banque Misr Copilot</title>
+  <style>
+    :root {
+      --bg-base: #080c14; --bg-card: #0f172a; --bg-card-subtle: #131d35; --bg-input: #070b12;
+      --border: #1e293b; --text-main: #f8fafc; --text-muted: #94a3b8; --text-dim: #64748b;
+      --primary: #10b981; --accent: #3b82f6; --warning: #f59e0b; --purple: #8b5cf6;
+      --radius: 12px;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background: var(--bg-base); color: var(--text-main); font-family: var(--font-sans); line-height: 1.55; min-height: 100vh; }
+    .wrapper { max-width: 1380px; margin: 0 auto; padding: 20px 24px 48px; display: flex; flex-direction: column; gap: 18px; }
+    .top-bar {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 44px; height: 44px; border-radius: 10px; display: grid; place-items: center; font-size: 21px;
+      background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 4px 14px rgba(16,185,129,.28);
+    }
+    .brand h1 { font-size: 1.15rem; font-weight: 700; }
+    .brand p { font-size: .82rem; color: var(--text-muted); }
+    .badges { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .badge {
+      font-size: .74rem; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--bg-card-subtle); color: var(--text-muted); font-family: var(--font-mono); text-decoration: none;
+    }
+    .badge.live { color: #6ee7b7; border-color: rgba(16,185,129,.4); background: rgba(16,185,129,.12); }
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px 18px; display: flex; flex-direction: column; gap: 14px;
+    }
+    .card-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .card-title { font-size: .95rem; font-weight: 600; }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .chip {
+      background: var(--bg-input); color: var(--text-muted); border: 1px solid var(--border);
+      padding: 7px 12px; border-radius: 8px; font-size: .8rem; cursor: pointer; transition: .15s;
+    }
+    .chip:hover { color: var(--text-main); border-color: #334155; }
+    .chip.active { background: rgba(16,185,129,.16); color: #6ee7b7; border-color: var(--primary); font-weight: 600; }
+    .main-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; }
+    .chat-panel {
+      background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px; padding: 14px;
+      display: flex; flex-direction: column; gap: 10px; min-height: 360px;
+    }
+    .msg { padding: 10px 13px; border-radius: 10px; font-size: .85rem; }
+    .msg.user { background: rgba(59,130,246,.15); border: 1px solid rgba(59,130,246,.32); align-self: flex-end; max-width: 88%; }
+    .msg.bot { background: var(--bg-card-subtle); border: 1px solid var(--border); align-self: flex-start; max-width: 92%; }
+    .msg-role { font-family: var(--font-mono); font-size: .68rem; color: var(--text-dim); margin-bottom: 3px; text-transform: uppercase; }
+    .rtl { direction: rtl; text-align: right; }
+    pre {
+      background: var(--bg-input); border: 1px solid var(--border); border-radius: 8px;
+      padding: 12px; font-family: var(--font-mono); font-size: .76rem; color: #cbd5e1;
+      overflow: auto; white-space: pre-wrap;
+    }
+    .intent-pill {
+      display: inline-block; padding: 4px 10px; border-radius: 999px; font-family: var(--font-mono);
+      font-size: .74rem; background: rgba(139,92,246,.16); color: #c4b5fd; border: 1px solid rgba(139,92,246,.35);
+    }
+    .chunk {
+      background: var(--bg-input); border: 1px solid var(--border); border-left: 3px solid var(--primary);
+      border-radius: 8px; padding: 10px 12px; font-size: .79rem;
+    }
+    .chunk-meta { font-family: var(--font-mono); font-size: .7rem; color: var(--text-muted); display: flex; justify-content: space-between; margin-bottom: 4px; }
+    .footer-note {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      font-size: .78rem; color: var(--text-dim); padding-top: 6px; border-top: 1px solid var(--border);
+    }
+    a { color: #34d399; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    @media (max-width: 960px) { .main-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-icon">🏦</div>
+        <div>
+          <h1>Bilingual Banking AI Assistant (NBE &amp; Banque Misr)</h1>
+          <p>Enterprise Arabic &amp; English RAG Copilot · Intent Classifier + Stateful JSON Memory + ChromaDB</p>
+        </div>
+      </div>
+      <div class="badges">
+        <span class="badge live">● INTERACTIVE DEMO</span>
+        <span class="badge">Gemini / OpenAI / Ollama</span>
+        <span class="badge">ChromaDB RAG</span>
+        <a class="badge" href="https://github.com/MohammedTahawy/Banking-AI-Assistant" target="_blank" rel="noopener">GitHub Repo ↗</a>
+      </div>
+    </header>
+
+    <section class="card">
+      <div class="card-header">
+        <div class="controls" id="bank-tabs">
+          <button class="chip active" data-bank="all">Both Banks (NBE &amp; BM)</button>
+          <button class="chip" data-bank="nbe">National Bank of Egypt</button>
+          <button class="chip" data-bank="bm">Banque Misr</button>
+        </div>
+        <div class="controls" id="lang-tabs">
+          <button class="chip active" data-lang="en">English (LTR)</button>
+          <button class="chip" data-lang="ar">العربية (RTL)</button>
+        </div>
+      </div>
+      <div class="controls" id="scenario-tabs"></div>
+    </section>
+
+    <section class="main-grid">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Multi-Turn Banking Conversation (<code>main_bot.py</code>)</div>
+          <span class="badge" id="provider-badge">Provider: Gemini API (Fallback: Ollama)</span>
+        </div>
+        <div class="chat-panel" id="chat-panel"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Decision Engine &amp; Session State Inspector</div>
+          <span class="intent-pill" id="intent-pill">intent: certificate_inquiry</span>
+        </div>
+        <div style="font-size:.76rem;color:var(--text-muted)">Stateful User Profile Memory (<code>user_profile.py</code>)</div>
+        <pre id="profile-json"></pre>
+        <div style="font-size:.76rem;color:var(--text-muted)">Retrieved ChromaDB Catalog Chunks (<code>retriever.py</code>)</div>
+        <div id="chunks-box" style="display:flex;flex-direction:column;gap:8px"></div>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      <span>Built by <a href="https://mohammedtahawy.github.io" target="_blank" rel="noopener">Mohamed Abdulhamid Tahawy</a> during AI Engineering at Abs.ai.</span>
+      <span>Client-side simulation using catalog structure from <code>NBE/</code> &amp; <code>BM/</code> scrapers. Verify live bank rates directly with NBE/BM.</span>
+    </footer>
+  </div>
+
+  <script>
+    const data = [
+      {
+        id: "cd",
+        bank: "all",
+        label_en: "💰 Certificates of Deposit",
+        label_ar: "💰 شهادات الادخار",
+        intent: "savings_certificate_comparison",
+        profile: { segment: "retail", currency: "EGP", tenure_preference: "1-3 years", risk_profile: "low", product_interest: "certificates_of_deposit", turn_count: 2 },
+        chunks: [
+          { source: "NBE_retail_certificates.json", score: "0.946", text: "Platinum Annual / Monthly CDs: Fixed and tiered return schedules in EGP; minimum purchase EGP 1,000; loan collateral up to 90%." },
+          { source: "BM_savings_catalog.json", score: "0.921", text: "Banque Misr Talaat Harb & Ibn Misr Certificates: Flexible monthly, quarterly, or annual payout options with e-banking redemption rules." }
+        ],
+        en: [
+          { r: "user", t: "I want a low-risk EGP savings product for 1 to 3 years. Compare NBE and Banque Misr." },
+          { r: "bot", t: "Both banks offer <strong>low-risk EGP Certificates of Deposit</strong> starting from EGP 1,000:<br/>• <strong>NBE (Al-Ahly):</strong> Platinum 1-year &amp; 3-year CDs with fixed or stepped monthly/annual payouts and borrowing eligibility against the CD.<br/>• <strong>Banque Misr:</strong> Talaat Harb (1-year) &amp; Ibn Misr (3-year stepped) with flexible payout cadence managed via BM Online." },
+          { r: "user", t: "Can I break the certificate early if I need cash?" },
+          { r: "bot", t: "Yes — early redemption is permitted only after <strong>6 months</strong> from purchase under bank redemption schedules, or you may take a secured loan against the CD to avoid losing accrued interest." }
+        ],
+        ar: [
+          { r: "user", t: "أبحث عن شهادة ادخار بالجنيه المصري منخفضة المخاطر لمدة سنة إلى 3 سنوات. قارن بين البنك الأهلي وبنك مصر." },
+          { r: "bot", t: "يوفر البنكان شهادات ادخار منخفضة المخاطر تبدأ من 1,000 جنيه مصري:<br/>• <strong>البنك الأهلي المصري:</strong> الشهادة البلاتينية (سنة و3 سنوات) بعائد شهري أو سنوي ثابت/متدرج وإمكانية الاقتراض بضمانها.<br/>• <strong>بنك مصر:</strong> شهادات طلعت حرب وابن مصر بعوائد مرنة شهرية أو ربع سنوية أو سنوية مع سهولة الإدارة عبر تطبيق BM Online." },
+          { r: "user", t: "هل يمكن استرداد الشهادة مبكراً؟" },
+          { r: "bot", t: "نعم، يُسمح بالاسترداد المبكر بعد مرور <strong>6 أشهر</strong> من تاريخ الشراء وفق جدول الاسترداد المعتمد بكل بنك، كما يمكنك الاقتراض بضمان الشهادة بدلاً من كسرها." }
+        ]
+      },
+      {
+        id: "sme",
+        bank: "nbe",
+        label_en: "🏢 SME Financing (NBE)",
+        label_ar: "🏢 تمويل المشروعات الصغيرة",
+        intent: "sme_working_capital_loan",
+        profile: { segment: "sme", currency: "EGP", business_age_years: 2, product_interest: "working_capital_finance", bank_scope: "NBE", turn_count: 1 },
+        chunks: [
+          { source: "NBE_sme_programs.json", score: "0.938", text: "NBE Al-Ahly Business: Working capital & machinery financing for SMEs; requires commercial registry, tax card, and 2 years of financial statements." },
+          { source: "NBE_pdf_rates_parsed.json", score: "0.864", text: "Supports CBE initiative-eligible industrial & agricultural sectors with structured installment schedules." }
+        ],
+        en: [
+          { r: "user", t: "What documents does NBE require for SME working-capital financing?" },
+          { r: "bot", t: "For <strong>NBE Al-Ahly Business</strong> working-capital loans, prepare:<br/>1. Valid Commercial Registry &amp; Tax Card<br/>2. Recent <strong>2 years of audited financial statements</strong><br/>3. 6–12 months of business bank statements<br/>4. Property lease/ownership &amp; partner national IDs." }
+        ],
+        ar: [
+          { r: "user", t: "ما هي المستندات المطلوبة لتمويل رأس المال العامل للمشروعات الصغيرة بالبنك الأهلي؟" },
+          { r: "bot", t: "للتقديم على برنامج <strong>الأهلي بيزنس</strong>، يُطلب:<br/>1. سجل تجاري سارٍ وبطاقة ضريبية<br/>2. <strong>قوائم مالية معتمدة لآخر عامين</strong><br/>3. كشف حساب بنكي لآخر 6–12 شهراً<br/>4. عقد إيجار أو ملكية المقر وبطاقات الشركاء." }
+        ]
+      },
+      {
+        id: "cards",
+        bank: "bm",
+        label_en: "💳 Credit Cards & Cashback (BM)",
+        label_ar: "💳 البطاقات الائتمانية (بنك مصر)",
+        intent: "credit_card_eligibility",
+        profile: { segment: "retail", currency: "EGP", product_interest: "credit_cards", bank_scope: "Banque Misr", turn_count: 1 },
+        chunks: [
+          { source: "BM_credit_cards.json", score: "0.929", text: "Banque Misr Classic, Gold, Titanium & Platinum cards: Up to 57 days interest-free grace period, installment plans, and reward points." },
+          { source: "BM_digital_banking.json", score: "0.842", text: "Instant card freeze, PIN reset, and e-statement tracking available inside BM Online mobile app." }
+        ],
+        en: [
+          { r: "user", t: "Tell me about Banque Misr credit cards grace period and digital controls." },
+          { r: "bot", t: "<strong>Banque Misr</strong> offers Classic, Gold, Titanium, and Platinum credit cards featuring:<br/>• Up to <strong>57 days interest-free</strong> grace period on retail purchases<br/>• Installment conversion options for merchant purchases<br/>• Instant card freeze, limit alerts, and e-statements via <strong>BM Online</strong>." }
+        ],
+        ar: [
+          { r: "user", t: "ما هي فترة السماح للبطاقات الائتمانية في بنك مصر ومزايا التحكم الرقمي؟" },
+          { r: "bot", t: "يقدم <strong>بنك مصر</strong> بطاقات كلاسيك وجولد وتيتانيوم وبلاتينيوم بمزايا:<br/>• فترة سماح حتى <strong>57 يوماً بدون فوائد</strong> على المشتريات<br/>• برامج تقسيط مرنة لدى التجار المتعاقدين<br/>• تجميد فوري للبطاقة وتنبيهات لحظية عبر تطبيق <strong>BM Online</strong>." }
+        ]
+      }
+    ];
+
+    let bank = "all", lang = "en", activeId = "cd";
+
+    function renderScenarioTabs() {
+      const items = data.filter(d => bank === "all" || d.bank === "all" || d.bank === bank);
+      if (!items.some(i => i.id === activeId)) activeId = items[0].id;
+      document.getElementById("scenario-tabs").innerHTML = items.map(i =>
+        `<button class="chip ${i.id === activeId ? "active" : ""}" data-id="${i.id}">${lang === "ar" ? i.label_ar : i.label_en}</button>`
+      ).join("");
+      document.querySelectorAll("#scenario-tabs .chip").forEach(b => {
+        b.onclick = () => { activeId = b.dataset.id; renderScenarioTabs(); renderView(); };
+      });
+    }
+
+    function renderView() {
+      const item = data.find(d => d.id === activeId) || data[0];
+      const rtl = lang === "ar" ? "rtl" : "";
+      document.getElementById("intent-pill").textContent = `intent: ${item.intent}`;
+      document.getElementById("profile-json").textContent = JSON.stringify({ ...item.profile, language: lang }, null, 2);
+      document.getElementById("chat-panel").innerHTML = item[lang].map(m => `
+        <div class="msg ${m.r} ${rtl}">
+          <div class="msg-role">${m.r === "user" ? (lang === "ar" ? "العميل" : "Customer") : (lang === "ar" ? "المساعد البنكي" : "Banking AI Copilot")}</div>
+          <div>${m.t}</div>
+        </div>
+      `).join("");
+      document.getElementById("chunks-box").innerHTML = item.chunks.map(c => `
+        <div class="chunk">
+          <div class="chunk-meta"><span>${c.source}</span><span style="color:#34d399;font-weight:700">sim: ${c.score}</span></div>
+          <div style="color:#e2e8f0">${c.text}</div>
+        </div>
+      `).join("");
+    }
+
+    document.querySelectorAll("#bank-tabs .chip").forEach(b => b.onclick = () => {
+      document.querySelectorAll("#bank-tabs .chip").forEach(x => x.classList.remove("active"));
+      b.classList.add("active"); bank = b.dataset.bank; renderScenarioTabs(); renderView();
+    });
+    document.querySelectorAll("#lang-tabs .chip").forEach(b => b.onclick = () => {
+      document.querySelectorAll("#lang-tabs .chip").forEach(x => x.classList.remove("active"));
+      b.classList.add("active"); lang = b.dataset.lang; renderScenarioTabs(); renderView();
+    });
+
+    renderScenarioTabs();
+    renderView();
+  </script>
+</body>
+</html>
